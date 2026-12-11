@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "zerolabel-geo": {
+      "command": "python3",
+      "args": ["/absolute/path/to/zerolabel-geo-mcp/server.py"]
+    }
+  }
+}

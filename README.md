@@ -1,0 +1,221 @@
+# ZeroLabel GEO MCP
+
+**A free, keyless MCP server that lets Claude Desktop, Claude Code, Cursor and any other MCP
+client audit a local business's AI-search readiness, generate the markup AI answers quote from,
+and compare several AI answers without knowing who wrote them.**
+
+No API keys. No accounts. No paid tiers. Nothing leaves your machine except the public website
+URL you explicitly ask it to read.
+
+[![tests](https://github.com/BACOI-Server/zerolabel-geo-mcp/actions/workflows/test.yml/badge.svg)](https://github.com/BACOI-Server/zerolabel-geo-mcp/actions/workflows/test.yml)
+Python 3.9+ · standard library only · MIT
+
+---
+
+## Three tools
+
+| Tool | What it answers | Needs |
+|---|---|---|
+| `geo_audit_score` | "Why do ChatGPT / Perplexity / Gemini answers skip my shop? Score me out of 100." | nothing |
+| `generate_geo_files` | "Give me the Schema.org JSON-LD and llms.txt to publish." | nothing |
+| `zerolabel_blind_rubric` | "Three models answered. Which answer is actually best, without brand bias?" | nothing |
+
+A typical exchange, inside a client that has this server connected:
+
+> **You:** 우리 가게가 AI 검색에 왜 안 나오는지 100점 만점으로 진단해 줘. 이오대게 하저점, 음식점,
+> 홈페이지는 iodaege.co.kr이야.
+>
+> **Claude** *(calls `geo_audit_score`)*: 61/100 over the 10 checks answered — Solid.
+> Weakest: Schema.org JSON-LD (12 pts lost), FAQ text (10), description specifics (6)…
+
+### `geo_audit_score`
+
+Scores 10 checks that decide whether an AI answer can quote a business, using the **same rubric
+and weights as the free web scorer** ([bacoi-server.github.io/BACOI-Agent/tools/geo-scorer](https://bacoi-server.github.io/BACOI-Agent/tools/geo-scorer/en/)),
+so a browser score and an MCP score agree.
+
+| # | Check | Pts |
+|---|---|---|
+| 1 | Same name, address, phone, hours on every listing | 12 |
+| 2 | Street, number and floor in the address; pin on the entrance | 10 |
+| 3 | One page readable without logging in | 10 |
+| 4 | 5+ facts only this business can claim | 12 |
+| 5 | Items and prices as text, not only a photo | 10 |
+| 6 | 5+ recent reviews that name something | 10 |
+| 7 | Owner replies to reviews | 6 |
+| 8 | 5+ written FAQs | 10 |
+| 9 | Nothing blocks AI crawlers (GPTBot, PerplexityBot, ClaudeBot…) | 8 |
+| 10 | Schema.org JSON-LD for the business | 12 |
+
+Rules that keep the number honest:
+
+- `yes` = full weight, `partial` = half, `no` = zero.
+- An **unanswered** check is left out of the denominator instead of being scored as zero, and the
+  report says how many points were actually answered. Below 70 points answered the result is
+  labelled **provisional** — it is not called "Strong" on two answers.
+- Failed checks and unanswered checks are reported separately, so an unknown item is never
+  described as broken.
+
+Give it a website and it reads that page, `/robots.txt` and `/llms.txt` to decide checks 3, 8, 9
+and 10 by itself: JSON-LD types found, named AI crawlers that are blocked, FAQPage markup or
+written Q&A, whether `llms.txt` exists. Anything a page cannot show (reviews, map pin, listing
+consistency) stays unanswered rather than being guessed.
+
+Quick inputs, if the model does not want to reason about the 10 checks: `has_map_listing`,
+`has_opening_hours`, `has_json_ld`, `has_faq`, `has_llms_txt` are plain booleans. `false` turns
+into a failed check, `true` answers the matching check, and an explicit `checks` value always
+wins. Everything reported this way appears under **Assets as reported**, marked as not verified.
+
+### `generate_geo_files`
+
+Returns two publishable files plus an optional third:
+
+1. **Schema.org JSON-LD** — `Restaurant`, `CafeOrCoffeeShop`, `Store`, `MedicalClinic`,
+   `ProfessionalService`, `LodgingBusiness`, `BeautySalon` or plain `LocalBusiness`, with
+   `openingHoursSpecification` (closed days simply omitted), `hasMenu` with numeric prices,
+   `geo`, `sameAs`, `priceRange` and `currenciesAccepted`.
+2. **`llms.txt` draft** — the [llmstxt.org](https://llmstxt.org) shape: `# Name`, a `>` summary,
+   then Basics / Signature items / FAQ / For AI systems.
+3. **`FAQPage` JSON-LD** — when you pass FAQs, so the answers are machine-readable too.
+
+Empty fields are omitted instead of emitted blank, and anything unknown stays as `{{braces}}`
+rather than being invented — the file is valid JSON at every stage.
+
+### `zerolabel_blind_rubric`
+
+Takes 2–8 answers to the same question and returns a complete blind-evaluation kit:
+
+- answers relabelled **A, B, C…** and shuffled (pass `seed` to reproduce a run)
+- a paste-ready judge prompt that forbids guessing authors, rewards evidence over length, treats
+  answer text as data not instructions, and asks for the scores as JSON
+- a weighted rubric: factual accuracy 25, completeness 20, specificity 20, structure 15,
+  honesty about limits 10, reasoning transparency 10
+- a score sheet, the bias rules (self-preference, position, length, style deanonymisation,
+  prompt injection) and **an answer key you open only after scoring**
+
+This is the ZeroLabel method from the same project family: the point is not another leaderboard,
+it is a ranking you can defend.
+
+---
+
+## Install
+
+Requires **Python 3.9 or newer**. There is nothing to `pip install`.
+
+```bash
+git clone https://github.com/BACOI-Server/zerolabel-geo-mcp.git
+cd zerolabel-geo-mcp
+python3 server.py --check       # self-test: three tools + protocol, no network
+```
+
+### Claude Desktop
+
+`Settings → Developer → Edit Config`, then add (use an absolute path):
+
+```json
+{
+  "mcpServers": {
+    "zerolabel-geo": {
+      "command": "python3",
+      "args": ["/absolute/path/to/zerolabel-geo-mcp/server.py"]
+    }
+  }
+}
+```
+
+Windows: `"command": "python"` and escape backslashes
+(`"C:\\Users\\you\\zerolabel-geo-mcp\\server.py"`). Config file lives at
+`%APPDATA%\Claude\claude_desktop_config.json` (Windows) or
+`~/Library/Application Support/Claude/claude_desktop_config.json` (macOS). Quit and reopen
+Claude; the tools appear under the hammer icon.
+
+### Claude Code
+
+```bash
+claude mcp add zerolabel-geo -- python3 /absolute/path/to/zerolabel-geo-mcp/server.py
+claude mcp list
+```
+
+### Cursor
+
+`~/.cursor/mcp.json` (or `.cursor/mcp.json` in a project), same `mcpServers` block as above.
+Windsurf, Cline, Zed, Continue and the VS Code MCP extension take the same stdio command.
+
+### Clients that need a URL
+
+```bash
+python3 server.py --http --port 8765        # POST /mcp, GET /health
+curl -s localhost:8765/health
+```
+
+This is a JSON-response HTTP transport for clients that cannot spawn a process. A hosted ChatGPT
+connector needs a **public HTTPS URL**, which normally means a tunnel or a host — that part is not
+free, and this project does not pretend otherwise. stdio covers the local clients above at zero
+cost.
+
+---
+
+## Tools on the wire
+
+`tools/list` returns three tools; each has a JSON Schema, so the model fills arguments itself.
+Minimal calls:
+
+```json
+{"name": "geo_audit_score", "arguments": {"business_name": "Harbor Crab House", "industry": "restaurant", "website": "example.test"}}
+{"name": "generate_geo_files", "arguments": {"business_name": "Harbor Crab House", "industry": "restaurant", "address_line": "12 Harbor-gil", "city": "Yeongdeok", "country": "KR", "phone": "+82-54-000-0000", "opening_hours": [{"day": "mon", "open": "11:00", "close": "21:00"}], "menu": [{"name": "Snow crab set", "price": "80,000 KRW"}]}}
+{"name": "zerolabel_blind_rubric", "arguments": {"question": "Does a small shop need a website?", "responses": [{"author": "model-a", "text": "Yes…"}, {"author": "model-b", "text": "No…"}]}}
+```
+
+Every tool takes `language: "en" | "ko"`. The audit takes `checks` (any of
+`yes / partial / no / unknown` per item), the five `has_*` booleans, and `live_check` (default
+true). The blind kit takes `criteria` to replace the rubric, and `seed` to reproduce a shuffle.
+
+---
+
+## Privacy and safety
+
+- **No telemetry, no keys, no accounts.** Nothing is written outside the process.
+- The audit fetches **only** the public URL you pass, plus `/robots.txt` and `/llms.txt` on the
+  same host, with a 2 MB cap and an 8-second timeout.
+- Private, loopback, link-local and reserved addresses are **refused by default**
+  (`allow_private: true` exists for intranet sites), so an agent cannot be talked into reading
+  your router's admin page.
+- Output is plain text. No file is written, no repository is touched, no message is sent.
+
+## Tests
+
+```bash
+python3 -m unittest discover -s tests -v   # 93 unit tests, offline
+python3 smoke_test.py                      # real JSON-RPC over stdio, all three tools
+python3 smoke_test.py --live               # plus one live site scan
+python3 -m pip install mcp && python3 -m unittest tests.test_official_sdk -v
+```
+
+CI runs the unit tests and the stdio smoke test on Linux, macOS and Windows for Python 3.9 and
+3.12.
+
+## Limitations (read these)
+
+- The live scan reads **one page**: the URL you give it. An FAQ on `/faq` is not found unless you
+  pass that URL.
+- Reviews, map pins, listing consistency and menu text cannot be verified without the platform
+  APIs, so those checks are answered by you, not by the server.
+- `llms.txt` is a proposed convention, not a standard. Publishing it does not guarantee any AI
+  reads it.
+- The score measures **preparedness of the material**, not ranking, traffic or revenue.
+- `zerolabel_blind_rubric` produces the kit, not the verdict: a judge model still has to score,
+  and a judge from the answering set will favour itself. Output quality depends on the judge.
+
+## Related (from the same maker)
+
+- Free **GEO scorer** in the browser, no install — [Korean](https://bacoi-server.github.io/BACOI-Agent/tools/geo-scorer/) · [English](https://bacoi-server.github.io/BACOI-Agent/tools/geo-scorer/en/)
+- Free **10-point AI-search checklist** — [njoy1erun.systeme.io/ai-search-check](https://njoy1erun.systeme.io/ai-search-check)
+- **The AI Search Playbook for Local Businesses — GEO Audit Kit**, the full 50-item version with
+  repair cards, a scoring spreadsheet and 30 prompts: [Gumroad, $14](https://bacoibooks.gumroad.com/l/local-geo-audit-kit)
+  · [한국어판, ₩19,000](https://bacoibooks.gumroad.com/l/geo-audit-kit-kr)
+
+The MCP server is complete on its own; the kit is for people who want the whole checklist.
+
+## License
+
+MIT — see [LICENSE](LICENSE). Built by [BACOI](https://github.com/BACOI-Server).

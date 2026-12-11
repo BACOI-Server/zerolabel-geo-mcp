@@ -1,0 +1,41 @@
+# ZeroLabel GEO MCP
+
+> A free, keyless MCP server for AI-search readiness: score a local business out of 100 on the
+> same 10-item rubric as our web tool, generate the Schema.org JSON-LD and llms.txt that AI
+> answers quote, and build a blind evaluation kit for comparing several AI answers. Python 3.9+,
+> standard library only, no API keys, no telemetry.
+
+The server runs locally over stdio. The only network access is the public URL the user names,
+plus /robots.txt and /llms.txt on that host. Private and loopback addresses are refused.
+
+## Tools
+
+- [geo_audit_score](README.md#geo_audit_score): 100-point GEO audit. 10 weighted checks; unanswered
+  checks are excluded from the denominator instead of scored as zero, and a result below 70
+  answered points is labelled provisional. With a website it detects JSON-LD types, blocked AI
+  crawlers, FAQ markup and llms.txt.
+- [generate_geo_files](README.md#generate_geo_files): Schema.org LocalBusiness family JSON-LD with
+  openingHoursSpecification, menu prices and FAQPage, plus an llmstxt.org-format draft. Unknown
+  values stay as {{braces}}; nothing is invented.
+- [zerolabel_blind_rubric](README.md#zerolabel_blind_rubric): relabel and shuffle 2-8 AI answers,
+  then return a paste-ready blind judge prompt, a weighted rubric, a score sheet, bias rules and
+  an answer key kept out of the judge's context.
+
+## Install
+
+- [Install for Claude Desktop, Claude Code and Cursor](README.md#install)
+- [Python source](server.py), [tests](tests/), [smoke test](smoke_test.py), [HTTP mode](zerolabel_geo_mcp/http_transport.py)
+- [한국어 안내](README.ko.md)
+
+## Related
+
+- [Free browser GEO scorer](https://bacoi-server.github.io/BACOI-Agent/tools/geo-scorer/en/), no install
+- [Free 10-point AI-search checklist](https://njoy1erun.systeme.io/ai-search-check)
+- [Full 50-item GEO audit kit ($14)](https://bacoibooks.gumroad.com/l/local-geo-audit-kit) and
+  [한국어판 (₩19,000)](https://bacoibooks.gumroad.com/l/geo-audit-kit-kr) — optional, the MCP server
+  does not need it
+
+## Optional
+
+- [MIT license](LICENSE)
+- [Repository](https://github.com/BACOI-Server/zerolabel-geo-mcp)

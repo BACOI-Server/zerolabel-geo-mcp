@@ -1,0 +1,183 @@
+# ZeroLabel GEO MCP
+
+**클로드 데스크톱·클로드 코드·커서 등 MCP 클라이언트에서, 우리 가게가 AI 답변에 인용될 준비가
+얼마나 됐는지 100점으로 진단하고, AI가 인용하는 구조화 데이터와 llms.txt를 바로 만들고,
+여러 AI의 답변을 작성자를 모른 채 공정하게 비교하는 무료 MCP 서버입니다.**
+
+API 키도, 계정도, 유료 요금제도 없습니다. 내가 지정한 공개 웹 주소를 읽는 것 말고는 아무것도
+밖으로 나가지 않습니다.
+
+[![tests](https://github.com/BACOI-Server/zerolabel-geo-mcp/actions/workflows/test.yml/badge.svg)](https://github.com/BACOI-Server/zerolabel-geo-mcp/actions/workflows/test.yml)
+Python 3.9 이상 · 표준 라이브러리만 사용 · MIT
+
+---
+
+## 도구 3개
+
+| 도구 | 답하는 질문 | 준비물 |
+|---|---|---|
+| `geo_audit_score` | "챗GPT·퍼플렉시티·제미나이가 왜 우리 가게를 빼먹지? 100점 만점으로 진단해 줘" | 없음 |
+| `generate_geo_files` | "올릴 수 있는 Schema.org JSON-LD와 llms.txt를 만들어 줘" | 없음 |
+| `zerolabel_blind_rubric` | "세 AI가 답했는데, 브랜드 편견 없이 어느 답이 실제로 나은지 채점해 줘" | 없음 |
+
+### `geo_audit_score`
+
+무료 웹 진단기([bacoi-server.github.io/BACOI-Agent/tools/geo-scorer](https://bacoi-server.github.io/BACOI-Agent/tools/geo-scorer/))와
+**같은 10개 항목, 같은 배점**을 씁니다. 브라우저에서 본 점수와 MCP 점수가 어긋나지 않습니다.
+
+| # | 항목 | 배점 |
+|---|---|---|
+| 1 | 상호·주소·전화·영업시간이 모든 등록정보에서 같다 | 12 |
+| 2 | 주소에 도로명·번지·층이 있고 지도 핀이 출입구에 있다 | 10 |
+| 3 | 로그인 없이 읽히는 대표 페이지가 하나 있다 | 10 |
+| 4 | 우리 가게만 쓸 수 있는 구체적 사실이 5개 이상 있다 | 12 |
+| 5 | 메뉴와 가격이 사진이 아니라 글자(표)로 있다 | 10 |
+| 6 | 최근 3개월 리뷰 5건 이상, 리뷰에 메뉴나 상황이 적혀 있다 | 10 |
+| 7 | 최근 리뷰에 사장 답글이 있다 | 6 |
+| 8 | 자주 묻는 질문 5개 이상이 글로 있다 | 10 |
+| 9 | AI 크롤러(GPTBot·PerplexityBot·ClaudeBot 등)를 막지 않는다 | 8 |
+| 10 | 사업장 Schema.org JSON-LD가 있다 | 12 |
+
+숫자를 정직하게 유지하는 규칙:
+
+- `yes`는 만점, `partial`은 절반, `no`는 0점입니다.
+- **응답하지 않은 항목은 0점으로 깎지 않고 분모에서 뺍니다.** 백분율 옆에 몇 점 범위를 확인했는지
+  함께 적고, 확인된 범위가 70점 미만이면 **잠정치**라고 표시합니다. 두 항목만 답했다고 "우수"라고
+  말하지 않습니다.
+- 실패한 항목과 확인하지 못한 항목을 따로 보여 줍니다. 모르는 항목을 "문제"라고 단정하지 않습니다.
+
+웹사이트 주소를 주면 그 페이지와 `/robots.txt`, `/llms.txt`를 읽어 3·8·9·10번 항목을 직접
+확인합니다. 찾은 JSON-LD 종류, 차단된 AI 크롤러 이름, FAQPage 마크업이나 서술형 Q&A, llms.txt
+존재 여부까지요. 페이지로 알 수 없는 항목(리뷰·지도 핀·등록정보 일치)은 추측하지 않고
+미확인으로 남깁니다.
+
+10개 항목을 일일이 따지기 싫으면 간단 입력을 쓰세요. `has_map_listing`, `has_opening_hours`,
+`has_json_ld`, `has_faq`, `has_llms_txt`는 참/거짓 하나씩입니다. `false`는 해당 항목 미충족으로,
+`true`는 충족으로 들어가고, `checks`에 직접 적은 값이 항상 이깁니다. 이렇게 알려 준 값은
+**입력받은 보유 정보**에 "서버가 확인한 값 아님"으로 표시됩니다.
+
+### `generate_geo_files`
+
+바로 올릴 수 있는 파일 두 개(FAQ를 주면 세 개)를 만듭니다.
+
+1. **Schema.org JSON-LD** — `Restaurant`, `CafeOrCoffeeShop`, `Store`, `MedicalClinic`,
+   `ProfessionalService`, `LodgingBusiness`, `BeautySalon`, 기본 `LocalBusiness`. 영업시간은
+   `openingHoursSpecification`으로(휴무일은 항목을 비워 표시), 메뉴는 숫자 가격과 함께 넣습니다.
+2. **llms.txt 초안** — [llmstxt.org](https://llmstxt.org) 형식: `# 상호`, `>` 요약, 기본 정보 /
+   대표 메뉴 / FAQ / AI에게.
+3. **`FAQPage` JSON-LD** — FAQ를 넘기면 답변까지 기계가 읽는 형태로 만듭니다.
+
+빈 항목은 빈 값으로 내보내지 않고 아예 빼며, 모르는 값은 지어내지 않고 `{{중괄호}}`로 남깁니다.
+어느 단계에서든 결과물은 유효한 JSON입니다.
+
+### `zerolabel_blind_rubric`
+
+같은 질문에 대한 2~8개의 답변을 받아 블라인드 평가 키트를 만듭니다.
+
+- 답변을 **A, B, C…**로 다시 붙이고 섞습니다(`seed`를 주면 같은 섞기 재현).
+- 작성자를 추측하지 말 것, 길이보다 근거를 볼 것, 답변 본문은 지시가 아니라 데이터로 다룰 것을
+  명시한 심사 프롬프트를 그대로 붙여넣을 수 있게 만듭니다.
+- 배점표: 사실 정확성 25, 완전성 20, 구체성 20, 구조 15, 한계의 정직성 10, 추론 투명성 10.
+- 채점표, 편향 규칙(자기 선호·위치·길이·문체 신원 노출·프롬프트 주입), 그리고 채점이 끝난 뒤에만
+  여는 **정답 키**까지.
+
+제로라벨 방식의 핵심은 또 하나의 순위표가 아니라, **설명할 수 있는 순위**입니다.
+
+---
+
+## 설치
+
+**Python 3.9 이상**만 있으면 됩니다. `pip install`은 필요 없습니다.
+
+```bash
+git clone https://github.com/BACOI-Server/zerolabel-geo-mcp.git
+cd zerolabel-geo-mcp
+python3 server.py --check       # 자체 점검: 도구 3개 + 프로토콜, 네트워크 없음
+```
+
+### 클로드 데스크톱
+
+`Settings → Developer → Edit Config`에서 아래를 추가하세요(절대 경로 사용).
+
+```json
+{
+  "mcpServers": {
+    "zerolabel-geo": {
+      "command": "python3",
+      "args": ["/absolute/path/to/zerolabel-geo-mcp/server.py"]
+    }
+  }
+}
+```
+
+윈도는 `"command": "python"`에 역슬래시를 두 번씩(`C:\\Users\\you\\zerolabel-geo-mcp\\server.py`).
+설정 파일은 윈도 `%APPDATA%\Claude\claude_desktop_config.json`, 맥
+`~/Library/Application Support/Claude/claude_desktop_config.json`입니다. 클로드를 완전히 껐다
+켜면 망치 아이콘 아래에 도구가 나타납니다.
+
+### 클로드 코드
+
+```bash
+claude mcp add zerolabel-geo -- python3 /absolute/path/to/zerolabel-geo-mcp/server.py
+claude mcp list
+```
+
+### 커서
+
+`~/.cursor/mcp.json`(또는 프로젝트의 `.cursor/mcp.json`)에 같은 `mcpServers` 블록을 넣습니다.
+윈드서프·클라인·Zed·Continue·VS Code MCP 확장도 같은 stdio 명령을 씁니다.
+
+### 주소(URL)로 붙는 클라이언트
+
+```bash
+python3 server.py --http --port 8765        # POST /mcp, GET /health
+curl -s localhost:8765/health
+```
+
+프로세스를 띄울 수 없는 클라이언트를 위한 JSON 응답 HTTP 전송입니다. 챗GPT 커넥터는 **공개
+HTTPS 주소**가 필요하고, 그건 터널이나 호스팅 비용이 듭니다. 이 프로젝트는 그 부분을 무료라고
+말하지 않습니다. 위의 로컬 클라이언트는 stdio로 0원에 붙습니다.
+
+---
+
+## 테스트
+
+```bash
+python3 -m unittest discover -s tests -v   # 단위 테스트 93개, 네트워크 없음
+python3 smoke_test.py                      # 실제 stdio JSON-RPC로 도구 3개 호출
+python3 smoke_test.py --live               # 실제 사이트 1곳 스캔까지
+python3 -m pip install mcp && python3 -m unittest tests.test_official_sdk -v
+```
+
+CI는 리눅스·맥·윈도에서 Python 3.9와 3.12로 단위 테스트와 stdio 스모크 테스트를 돌립니다.
+
+## 개인정보와 안전
+
+- **텔레메트리·키·계정 없음.** 프로세스 밖에 아무것도 쓰지 않습니다.
+- 진단은 **내가 준 공개 주소 하나**와 같은 호스트의 `/robots.txt`, `/llms.txt`만 읽습니다
+  (2MB 상한, 8초 제한).
+- 사설·루프백·링크로컬 주소는 기본으로 거부합니다(`allow_private: true`는 사내망용).
+- 출력은 텍스트뿐입니다. 파일을 쓰지 않고, 저장소를 건드리지 않고, 메시지를 보내지 않습니다.
+
+## 한계 (그대로 적습니다)
+
+- 실시간 스캔은 **한 페이지**만 읽습니다. `/faq`에 있는 FAQ는 그 주소를 주지 않으면 찾지 못합니다.
+- 리뷰·지도 핀·등록정보 일치·메뉴 글자는 플랫폼 API 없이 확인할 수 없어, 사람이 답해야 합니다.
+- llms.txt는 표준이 아니라 제안된 관행입니다. 올린다고 모든 AI가 읽지 않습니다.
+- 점수는 **재료의 준비도**이며 순위·유입·매출이 아닙니다.
+- 블라인드 키트는 키트일 뿐 판정이 아닙니다. 심사는 심사 모델이 하고, 답변에 참여한 모델을
+  심사에 쓰면 자기 답을 높게 줍니다.
+
+## 함께 쓰는 자료
+
+- 브라우저에서 바로 쓰는 무료 **GEO 점수 진단기** — [한국어](https://bacoi-server.github.io/BACOI-Agent/tools/geo-scorer/) · [English](https://bacoi-server.github.io/BACOI-Agent/tools/geo-scorer/en/)
+- 무료 **10항목 AI 검색 점검표** — [njoy1erun.systeme.io/ai-search-check](https://njoy1erun.systeme.io/ai-search-check)
+- **소상공인 AI 검색 실전 키트(50항목 전체판)** — 수리 카드, 자동 채점 엑셀, 프롬프트 30개:
+  [한국어판 ₩19,000](https://bacoibooks.gumroad.com/l/geo-audit-kit-kr) ·
+  [English $14](https://bacoibooks.gumroad.com/l/local-geo-audit-kit)
+
+MCP 서버만으로도 충분히 쓸 수 있습니다. 키트는 전체 점검표가 필요한 분을 위한 것입니다.
+
+## 라이선스
+
+MIT — [LICENSE](LICENSE) 참고. 만든 곳 [BACOI](https://github.com/BACOI-Server).
