@@ -83,6 +83,8 @@ Python 3.9 이상 · 표준 라이브러리만 사용 · MIT
 
 제로라벨 방식의 핵심은 또 하나의 순위표가 아니라, **설명할 수 있는 순위**입니다.
 
+도구 세 개의 실제 출력은 [examples/sample_output.md](examples/sample_output.md)에 그대로 있습니다.
+
 ---
 
 ## 설치

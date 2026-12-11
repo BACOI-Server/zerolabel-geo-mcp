@@ -96,6 +96,8 @@ Takes 2–8 answers to the same question and returns a complete blind-evaluation
 This is the ZeroLabel method from the same project family: the point is not another leaderboard,
 it is a ranking you can defend.
 
+See the raw output of all three tools in [examples/sample_output.md](examples/sample_output.md).
+
 ---
 
 ## Install
