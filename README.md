@@ -102,7 +102,8 @@ See the raw output of all three tools in [examples/sample_output.md](examples/sa
 
 ## Install
 
-Requires **Python 3.9 or newer**. There is nothing to `pip install`.
+Requires **Python 3.9 or newer** (built and tested on 3.10–3.12). There is nothing to
+`pip install`.
 
 ```bash
 git clone https://github.com/BACOI-Server/zerolabel-geo-mcp.git

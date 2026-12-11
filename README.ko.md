@@ -89,7 +89,7 @@ Python 3.9 이상 · 표준 라이브러리만 사용 · MIT
 
 ## 설치
 
-**Python 3.9 이상**만 있으면 됩니다. `pip install`은 필요 없습니다.
+**Python 3.9 이상**이면 됩니다(3.10~3.12에서 만들고 검증). `pip install`은 필요 없습니다.
 
 ```bash
 git clone https://github.com/BACOI-Server/zerolabel-geo-mcp.git
