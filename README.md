@@ -100,6 +100,13 @@ See the raw output of all three tools in [examples/sample_output.md](examples/sa
 
 ---
 
+## Glama listing
+
+This server is listed on Glama: **[ZeroLabel GEO MCP on Glama](https://glama.ai/mcp/servers/BACOI-Server/zerolabel-geo-mcp)**.
+On that page you can browse the three tools and their schemas and check the listing's quality score, and you can test the server online with [MCP Inspector](https://glama.ai/mcp/inspector) before installing anything locally.
+
+---
+
 ## Install
 
 Requires **Python 3.9 or newer** (built and tested on 3.10–3.12). There is nothing to
