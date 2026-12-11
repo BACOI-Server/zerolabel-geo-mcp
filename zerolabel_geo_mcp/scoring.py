@@ -108,11 +108,12 @@ def score(checks, top_n: int = 3) -> dict:
 # ---------------------------------------------------------------------------
 # live scan (no API key, no cost)
 # ---------------------------------------------------------------------------
-def _host_is_private(host: str) -> bool:
+def _host_is_private(host: str):
+    """True for private/loopback targets, False for public, None when it does not resolve."""
     try:
         infos = socket.getaddrinfo(host, None)
     except socket.gaierror:
-        return True
+        return None
     for info in infos:
         addr = info[4][0]
         try:
@@ -138,9 +139,14 @@ def fetch_text(url: str, timeout: float = DEFAULT_TIMEOUT, allow_private: bool =
     if parsed.scheme not in ("http", "https") or not parsed.hostname:
         result["error"] = "only http/https urls are supported"
         return result
-    if not allow_private and _host_is_private(parsed.hostname):
-        result["error"] = "refused: url resolves to a private or loopback address"
-        return result
+    if not allow_private:
+        verdict = _host_is_private(parsed.hostname)
+        if verdict is None:
+            result["error"] = "refused: host does not resolve (DNS lookup failed)"
+            return result
+        if verdict:
+            result["error"] = "refused: url resolves to a private or loopback address"
+            return result
     request = urllib.request.Request(url, headers={
         "User-Agent": catalog.USER_AGENT,
         "Accept": "text/html,application/xhtml+xml,text/plain;q=0.9,*/*;q=0.5",
@@ -387,7 +393,10 @@ def render_audit(business_name: str, industry: str, website: str, result: dict,
     if en:
         out.append("# GEO audit — %s (%s)" % (business_name, t["en"]))
         if website:
-            out.append("Site read: %s" % (scan.get("final_url") or website))
+            read = scan.get("reachable")
+            label = ("Site read" if read else "Site (could not be read)") if en else \
+                    ("읽은 주소" if read else "주소(읽지 못함)")
+            out.append("%s: %s" % (label, scan.get("final_url") or website))
         out.append("")
         if result["possible"] == 0:
             out.append("**No score yet** — none of the 10 checks was answered or detected.")
@@ -409,7 +418,10 @@ def render_audit(business_name: str, industry: str, website: str, result: dict,
     else:
         out.append("# GEO 진단 — %s (%s)" % (business_name, t["ko"]))
         if website:
-            out.append("읽은 주소: %s" % (scan.get("final_url") or website))
+            read = scan.get("reachable")
+            label = ("Site read" if read else "Site (could not be read)") if en else \
+                    ("읽은 주소" if read else "주소(읽지 못함)")
+            out.append("%s: %s" % (label, scan.get("final_url") or website))
         out.append("")
         if result["possible"] == 0:
             out.append("**아직 점수 없음** — 10개 항목 중 응답되거나 확인된 항목이 없습니다.")

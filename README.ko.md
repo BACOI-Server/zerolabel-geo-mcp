@@ -143,13 +143,14 @@ HTTPS 주소**가 필요하고, 그건 터널이나 호스팅 비용이 듭니�
 ## 테스트
 
 ```bash
-python3 -m unittest discover -s tests -v   # 단위 테스트 93개, 네트워크 없음
+python3 -m unittest discover -s tests -v   # 단위 테스트 98개, 네트워크 없음
 python3 smoke_test.py                      # 실제 stdio JSON-RPC로 도구 3개 호출
 python3 smoke_test.py --live               # 실제 사이트 1곳 스캔까지
 python3 -m pip install mcp && python3 -m unittest tests.test_official_sdk -v
 ```
 
-CI는 리눅스·맥·윈도에서 Python 3.9와 3.12로 단위 테스트와 stdio 스모크 테스트를 돌립니다.
+CI는 우분투(Python 3.10·3.12)·맥·윈도(3.12)에서 단위 테스트와 stdio 스모크 테스트를 돌립니다.
+코드는 3.9와도 호환되지만, 3.9를 제공하는 CI 러너 이미지가 없어 검증 범위에서 빠졌습니다.
 
 ## 개인정보와 안전
 

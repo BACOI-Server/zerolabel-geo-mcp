@@ -185,14 +185,14 @@ true). The blind kit takes `criteria` to replace the rubric, and `seed` to repro
 ## Tests
 
 ```bash
-python3 -m unittest discover -s tests -v   # 93 unit tests, offline
+python3 -m unittest discover -s tests -v   # 98 unit tests, offline
 python3 smoke_test.py                      # real JSON-RPC over stdio, all three tools
 python3 smoke_test.py --live               # plus one live site scan
 python3 -m pip install mcp && python3 -m unittest tests.test_official_sdk -v
 ```
 
-CI runs the unit tests and the stdio smoke test on Linux, macOS and Windows for Python 3.9 and
-3.12.
+CI runs the unit tests and the stdio smoke test on Ubuntu (Python 3.10 and 3.12), macOS and
+Windows (3.12). The code is 3.9-compatible but no CI runner image ships 3.9 any more.
 
 ## Limitations (read these)
 

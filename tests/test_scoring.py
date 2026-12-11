@@ -156,6 +156,11 @@ class FetchGuardTest(unittest.TestCase):
     def test_rejects_localhost_name(self):
         self.assertFalse(scoring.fetch_text("http://localhost:8765/")["ok"])
 
+    def test_unresolvable_host_says_so(self):
+        result = scoring.fetch_text("https://no-such-domain-xyz-12345.invalid/")
+        self.assertFalse(result["ok"])
+        self.assertIn("resolve", result["error"])
+
 
 class ReportTest(unittest.TestCase):
     def setUp(self):
