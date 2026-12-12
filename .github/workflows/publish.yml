@@ -8,13 +8,12 @@ name: publish
 #     Repository: zerolabel-geo-mcp
 #     Workflow name: publish.yml
 #     Environment name: pypi
-# Once that exists, run this workflow by hand (or push a tag) and the release is
-# uploaded with no API token and no secret in the repository.
+# Once that exists, run this workflow by hand from the Actions tab. It is
+# workflow_dispatch only on purpose: a tag push must not start a release that
+# would fail before the publisher is registered.
 
 on:
   workflow_dispatch:
-  push:
-    tags: ["v*"]
 
 permissions:
   contents: read
