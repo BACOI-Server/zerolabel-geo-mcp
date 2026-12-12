@@ -7,9 +7,10 @@ and compare several AI answers without knowing who wrote them.**
 No API keys. No accounts. No paid tiers. Nothing leaves your machine except the public website
 URL you explicitly ask it to read.
 
+[![PyPI](https://img.shields.io/pypi/v/zerolabel-geo-mcp.svg)](https://pypi.org/project/zerolabel-geo-mcp/)
 [![tests](https://github.com/BACOI-Server/zerolabel-geo-mcp/actions/workflows/test.yml/badge.svg)](https://github.com/BACOI-Server/zerolabel-geo-mcp/actions/workflows/test.yml)
 [![Glama quality A](https://glama.ai/mcp/servers/BACOI-Server/zerolabel-geo-mcp/badge)](https://glama.ai/mcp/servers/BACOI-Server/zerolabel-geo-mcp)
-Python 3.9+ · standard library only · MIT
+Python 3.9+ · standard library only · MIT · [PyPI: zerolabel-geo-mcp](https://pypi.org/project/zerolabel-geo-mcp/)
 
 ---
 
@@ -110,8 +111,45 @@ On that page you can browse the three tools and their schemas and check the list
 
 ## Install
 
-Requires **Python 3.9 or newer** (built and tested on 3.10–3.12). There is nothing to
-`pip install`.
+Requires **Python 3.9 or newer** (built and tested on 3.10–3.12). No API key, no account, no
+sign-up. Pick whichever of the three routes fits your machine — the first two need no repository
+checkout at all.
+
+### 1. pip — from PyPI
+
+```bash
+pip install zerolabel-geo-mcp
+zerolabel-geo-mcp --check       # self-test: three tools + protocol, no network
+```
+
+PyPI: [zerolabel-geo-mcp 1.0.0](https://pypi.org/project/zerolabel-geo-mcp/) — sdist and wheel,
+`requires-python >=3.9`. If your system Python refuses installs (PEP 668, "externally managed
+environment"), use a virtualenv, a user install, or pipx:
+
+```bash
+python3 -m venv ~/.venvs/zlgeo && source ~/.venvs/zlgeo/bin/activate
+pip install zerolabel-geo-mcp
+
+# or, without activating anything:
+pip install --user zerolabel-geo-mcp
+pipx install zerolabel-geo-mcp
+```
+
+### 2. uvx — run it without installing
+
+```bash
+uvx zerolabel-geo-mcp --check
+```
+
+`uvx` fetches the release into an isolated environment, caches it and runs the same command, so
+there is no install step and nothing to keep on your PATH. Install uv first if you do not have
+it: `curl -LsSf https://astral.sh/uv/install.sh | sh` (macOS/Linux) or
+`winget install --id astral-sh.uv` (Windows).
+
+**Upgrading:** `pip install -U zerolabel-geo-mcp`, `uvx zerolabel-geo-mcp@latest`, or
+`uvx --refresh zerolabel-geo-mcp`. `zerolabel-geo-mcp --version` prints the version in use.
+
+### 3. From source
 
 ```bash
 git clone https://github.com/BACOI-Server/zerolabel-geo-mcp.git
@@ -121,7 +159,37 @@ python3 server.py --check       # self-test: three tools + protocol, no network
 
 ### Claude Desktop
 
-`Settings → Developer → Edit Config`, then add (use an absolute path):
+`Settings → Developer → Edit Config`, then add one of the three blocks below.
+
+**uvx** — no path to maintain:
+
+```json
+{
+  "mcpServers": {
+    "zerolabel-geo": {
+      "command": "uvx",
+      "args": ["zerolabel-geo-mcp"]
+    }
+  }
+}
+```
+
+**pip install** — `command` is the console script the package installs. If the app cannot find
+it, put the full path that `which zerolabel-geo-mcp` (`where zerolabel-geo-mcp` on Windows)
+prints:
+
+```json
+{
+  "mcpServers": {
+    "zerolabel-geo": {
+      "command": "zerolabel-geo-mcp",
+      "args": []
+    }
+  }
+}
+```
+
+**source checkout** — an absolute path to `server.py`:
 
 ```json
 {
@@ -134,8 +202,9 @@ python3 server.py --check       # self-test: three tools + protocol, no network
 }
 ```
 
-Windows: `"command": "python"` and escape backslashes
-(`"C:\\Users\\you\\zerolabel-geo-mcp\\server.py"`). Config file lives at
+Windows: use `"command": "python"` for the source variant and escape backslashes
+(`"C:\\Users\\you\\zerolabel-geo-mcp\\server.py"`); for the uvx variant, if Claude cannot find
+`uvx`, give its full path, usually `%USERPROFILE%\.local\bin\uvx.exe`. The config file lives at
 `%APPDATA%\Claude\claude_desktop_config.json` (Windows) or
 `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS). Quit and reopen
 Claude; the tools appear under the hammer icon.
@@ -143,19 +212,27 @@ Claude; the tools appear under the hammer icon.
 ### Claude Code
 
 ```bash
-claude mcp add zerolabel-geo -- python3 /absolute/path/to/zerolabel-geo-mcp/server.py
+claude mcp add zerolabel-geo -- uvx zerolabel-geo-mcp
 claude mcp list
 ```
 
+Use `claude mcp add zerolabel-geo -- zerolabel-geo-mcp` after a `pip install`, or
+`claude mcp add zerolabel-geo -- python3 /absolute/path/to/zerolabel-geo-mcp/server.py` from a
+source checkout. `claude mcp list` should show `zerolabel-geo` connected.
+
 ### Cursor
 
-`~/.cursor/mcp.json` (or `.cursor/mcp.json` in a project), same `mcpServers` block as above.
+`~/.cursor/mcp.json` (or `.cursor/mcp.json` in a project), same `mcpServers` block as above —
+`uvx` with `["zerolabel-geo-mcp"]`, the pip console script, or the source path.
 Windsurf, Cline, Zed, Continue and the VS Code MCP extension take the same stdio command.
 
 ### Clients that need a URL
 
+Works from the installed release as well as from source:
+
 ```bash
-python3 server.py --http --port 8765        # POST /mcp, GET /health
+zerolabel-geo-mcp --http --port 8765        # pip install, or: uvx zerolabel-geo-mcp --http --port 8765
+python3 server.py --http --port 8765        # source checkout
 curl -s localhost:8765/health
 ```
 
@@ -196,7 +273,8 @@ true). The blind kit takes `criteria` to replace the rubric, and `seed` to repro
 ## Tests
 
 ```bash
-python3 -m unittest discover -s tests -v   # 98 unit tests, offline
+zerolabel-geo-mcp --check                  # installed release: three tools + protocol, offline
+python3 -m unittest discover -s tests -v   # 98 unit tests, offline (source checkout)
 python3 smoke_test.py                      # real JSON-RPC over stdio, all three tools
 python3 smoke_test.py --live               # plus one live site scan
 python3 -m pip install mcp && python3 -m unittest tests.test_official_sdk -v

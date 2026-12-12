@@ -7,9 +7,10 @@
 API 키도, 계정도, 유료 요금제도 없습니다. 내가 지정한 공개 웹 주소를 읽는 것 말고는 아무것도
 밖으로 나가지 않습니다.
 
+[![PyPI](https://img.shields.io/pypi/v/zerolabel-geo-mcp.svg)](https://pypi.org/project/zerolabel-geo-mcp/)
 [![tests](https://github.com/BACOI-Server/zerolabel-geo-mcp/actions/workflows/test.yml/badge.svg)](https://github.com/BACOI-Server/zerolabel-geo-mcp/actions/workflows/test.yml)
 [![Glama quality A](https://glama.ai/mcp/servers/BACOI-Server/zerolabel-geo-mcp/badge)](https://glama.ai/mcp/servers/BACOI-Server/zerolabel-geo-mcp)
-Python 3.9 이상 · 표준 라이브러리만 사용 · MIT
+Python 3.9 이상 · 표준 라이브러리만 사용 · MIT · [PyPI: zerolabel-geo-mcp](https://pypi.org/project/zerolabel-geo-mcp/)
 
 ---
 
@@ -90,7 +91,43 @@ Python 3.9 이상 · 표준 라이브러리만 사용 · MIT
 
 ## 설치
 
-**Python 3.9 이상**이면 됩니다(3.10~3.12에서 만들고 검증). `pip install`은 필요 없습니다.
+**Python 3.9 이상**이면 됩니다(3.10~3.12에서 만들고 검증). API 키도 계정도 가입도 필요 없습니다.
+아래 세 가지 중 편한 방법 하나를 고르세요. 앞의 두 가지는 저장소를 받을 필요가 없습니다.
+
+### 1. pip — PyPI에서 설치
+
+```bash
+pip install zerolabel-geo-mcp
+zerolabel-geo-mcp --check       # 자체 점검: 도구 3개 + 프로토콜, 네트워크 없음
+```
+
+PyPI: [zerolabel-geo-mcp 1.0.0](https://pypi.org/project/zerolabel-geo-mcp/) — sdist와 wheel,
+`requires-python >=3.9`. 시스템 파이썬이 설치를 막으면(PEP 668, "externally managed
+environment") 가상환경이나 사용자 설치, pipx를 쓰세요.
+
+```bash
+python3 -m venv ~/.venvs/zlgeo && source ~/.venvs/zlgeo/bin/activate
+pip install zerolabel-geo-mcp
+
+# 가상환경을 켜지 않고 설치하려면:
+pip install --user zerolabel-geo-mcp
+pipx install zerolabel-geo-mcp
+```
+
+### 2. uvx — 설치 없이 바로 실행
+
+```bash
+uvx zerolabel-geo-mcp --check
+```
+
+`uvx`는 배포본을 격리된 환경에 받아 캐시하고 같은 명령을 실행합니다. 설치 단계도, PATH 관리도
+없습니다. uv가 없으면 먼저 설치하세요: `curl -LsSf https://astral.sh/uv/install.sh | sh`
+(맥·리눅스) 또는 `winget install --id astral-sh.uv`(윈도).
+
+**업그레이드:** `pip install -U zerolabel-geo-mcp`, `uvx zerolabel-geo-mcp@latest`,
+`uvx --refresh zerolabel-geo-mcp`. 지금 쓰는 버전은 `zerolabel-geo-mcp --version`으로 확인합니다.
+
+### 3. 소스에서 직접
 
 ```bash
 git clone https://github.com/BACOI-Server/zerolabel-geo-mcp.git
@@ -100,7 +137,36 @@ python3 server.py --check       # 자체 점검: 도구 3개 + 프로토콜, 네
 
 ### 클로드 데스크톱
 
-`Settings → Developer → Edit Config`에서 아래를 추가하세요(절대 경로 사용).
+`Settings → Developer → Edit Config`에서 아래 세 블록 중 하나를 넣습니다.
+
+**uvx** — 경로를 관리할 필요가 없습니다.
+
+```json
+{
+  "mcpServers": {
+    "zerolabel-geo": {
+      "command": "uvx",
+      "args": ["zerolabel-geo-mcp"]
+    }
+  }
+}
+```
+
+**pip 설치** — `command`는 패키지가 설치한 실행 명령입니다. 앱이 찾지 못하면
+`which zerolabel-geo-mcp`(윈도는 `where zerolabel-geo-mcp`)가 알려 주는 전체 경로를 적으세요.
+
+```json
+{
+  "mcpServers": {
+    "zerolabel-geo": {
+      "command": "zerolabel-geo-mcp",
+      "args": []
+    }
+  }
+}
+```
+
+**소스 체크아웃** — `server.py`의 절대 경로를 지정합니다.
 
 ```json
 {
@@ -113,27 +179,37 @@ python3 server.py --check       # 자체 점검: 도구 3개 + 프로토콜, 네
 }
 ```
 
-윈도는 `"command": "python"`에 역슬래시를 두 번씩(`C:\\Users\\you\\zerolabel-geo-mcp\\server.py`).
-설정 파일은 윈도 `%APPDATA%\Claude\claude_desktop_config.json`, 맥
+윈도에서는 소스 방식일 때 `"command": "python"`에 역슬래시를 두 번씩
+(`C:\\Users\\you\\zerolabel-geo-mcp\\server.py`), uvx 방식에서 클로드가 `uvx`를 찾지 못하면
+전체 경로(보통 `%USERPROFILE%\.local\bin\uvx.exe`)를 적습니다. 설정 파일은 윈도
+`%APPDATA%\Claude\claude_desktop_config.json`, 맥
 `~/Library/Application Support/Claude/claude_desktop_config.json`입니다. 클로드를 완전히 껐다
 켜면 망치 아이콘 아래에 도구가 나타납니다.
 
 ### 클로드 코드
 
 ```bash
-claude mcp add zerolabel-geo -- python3 /absolute/path/to/zerolabel-geo-mcp/server.py
+claude mcp add zerolabel-geo -- uvx zerolabel-geo-mcp
 claude mcp list
 ```
 
+`pip install` 뒤에는 `claude mcp add zerolabel-geo -- zerolabel-geo-mcp`, 소스 체크아웃에서는
+`claude mcp add zerolabel-geo -- python3 /absolute/path/to/zerolabel-geo-mcp/server.py`를 씁니다.
+`claude mcp list`에 `zerolabel-geo`가 연결된 것으로 보이면 된 것입니다.
+
 ### 커서
 
-`~/.cursor/mcp.json`(또는 프로젝트의 `.cursor/mcp.json`)에 같은 `mcpServers` 블록을 넣습니다.
+`~/.cursor/mcp.json`(또는 프로젝트의 `.cursor/mcp.json`)에 위와 같은 `mcpServers` 블록을
+넣습니다 — `uvx`와 `["zerolabel-geo-mcp"]`, pip 실행 명령, 소스 경로 중 하나입니다.
 윈드서프·클라인·Zed·Continue·VS Code MCP 확장도 같은 stdio 명령을 씁니다.
 
 ### 주소(URL)로 붙는 클라이언트
 
+설치본에서도 소스에서도 똑같이 됩니다.
+
 ```bash
-python3 server.py --http --port 8765        # POST /mcp, GET /health
+zerolabel-geo-mcp --http --port 8765        # pip 설치본, 또는: uvx zerolabel-geo-mcp --http --port 8765
+python3 server.py --http --port 8765        # 소스 체크아웃
 curl -s localhost:8765/health
 ```
 
@@ -146,7 +222,8 @@ HTTPS 주소**가 필요하고, 그건 터널이나 호스팅 비용이 듭니�
 ## 테스트
 
 ```bash
-python3 -m unittest discover -s tests -v   # 단위 테스트 98개, 네트워크 없음
+zerolabel-geo-mcp --check                  # 설치본: 도구 3개 + 프로토콜, 네트워크 없음
+python3 -m unittest discover -s tests -v   # 단위 테스트 98개, 네트워크 없음(소스 체크아웃)
 python3 smoke_test.py                      # 실제 stdio JSON-RPC로 도구 3개 호출
 python3 smoke_test.py --live               # 실제 사이트 1곳 스캔까지
 python3 -m pip install mcp && python3 -m unittest tests.test_official_sdk -v
