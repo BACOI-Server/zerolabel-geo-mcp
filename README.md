@@ -8,6 +8,7 @@ No API keys. No accounts. No paid tiers. Nothing leaves your machine except the 
 URL you explicitly ask it to read.
 
 [![tests](https://github.com/BACOI-Server/zerolabel-geo-mcp/actions/workflows/test.yml/badge.svg)](https://github.com/BACOI-Server/zerolabel-geo-mcp/actions/workflows/test.yml)
+[![Glama quality A](https://glama.ai/mcp/servers/BACOI-Server/zerolabel-geo-mcp/badge)](https://glama.ai/mcp/servers/BACOI-Server/zerolabel-geo-mcp)
 Python 3.9+ · standard library only · MIT
 
 ---

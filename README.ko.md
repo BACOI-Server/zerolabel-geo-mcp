@@ -8,6 +8,7 @@ API 키도, 계정도, 유료 요금제도 없습니다. 내가 지정한 공개
 밖으로 나가지 않습니다.
 
 [![tests](https://github.com/BACOI-Server/zerolabel-geo-mcp/actions/workflows/test.yml/badge.svg)](https://github.com/BACOI-Server/zerolabel-geo-mcp/actions/workflows/test.yml)
+[![Glama quality A](https://glama.ai/mcp/servers/BACOI-Server/zerolabel-geo-mcp/badge)](https://glama.ai/mcp/servers/BACOI-Server/zerolabel-geo-mcp)
 Python 3.9 이상 · 표준 라이브러리만 사용 · MIT
 
 ---
