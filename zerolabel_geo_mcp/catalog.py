@@ -10,7 +10,7 @@ from __future__ import annotations
 REPO_OWNER = "BACOI-Server"
 REPO_NAME = "zerolabel-geo-mcp"
 REPO_URL = "https://github.com/%s/%s" % (REPO_OWNER, REPO_NAME)
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 SERVER_NAME = "zerolabel-geo"
 
 # --- product links -----------------------------------------------------------

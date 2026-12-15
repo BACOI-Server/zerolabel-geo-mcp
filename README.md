@@ -1,5 +1,7 @@
 # ZeroLabel GEO MCP
 
+<!-- mcp-name: io.github.BACOI-Server/zerolabel-geo-mcp -->
+
 **A free, keyless MCP server that lets Claude Desktop, Claude Code, Cursor and any other MCP
 client audit a local business's AI-search readiness, generate the markup AI answers quote from,
 and compare several AI answers without knowing who wrote them.**
