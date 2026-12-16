@@ -13,6 +13,8 @@ API 키도, 계정도, 유료 요금제도 없습니다. 내가 지정한 공개
 [![tests](https://github.com/BACOI-Server/zerolabel-geo-mcp/actions/workflows/test.yml/badge.svg)](https://github.com/BACOI-Server/zerolabel-geo-mcp/actions/workflows/test.yml)
 [![Glama quality A](https://glama.ai/mcp/servers/BACOI-Server/zerolabel-geo-mcp/badge)](https://glama.ai/mcp/servers/BACOI-Server/zerolabel-geo-mcp)
 [![M8ven Score](https://m8ven.ai/badge/mcp/bacoi-server-zerolabel-geo-mcp-vtp62s?v=f44970f860cc2c8c35a27031ff4036d6)](https://m8ven.ai/mcp/bacoi-server-zerolabel-geo-mcp-vtp62s?s=readme)
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-bacoi-server-zerolabel-geo-mcp-a486dd0f/badge.svg)](https://www.tensorblock.co/mcp/servers/github-bacoi-server-zerolabel-geo-mcp-a486dd0f)
+
 Python 3.9 이상 · 표준 라이브러리만 사용 · MIT · [PyPI: zerolabel-geo-mcp](https://pypi.org/project/zerolabel-geo-mcp/)
 
 > **English summary** — Free, keyless MCP server for AI-search (GEO) audits, written with the Python 3.9+ standard library only (MIT). Install with `pip install zerolabel-geo-mcp` or run `uvx zerolabel-geo-mcp`; three tools: `geo_audit_score`, `generate_geo_files`, `zerolabel_blind_rubric`. Full English guide: **[README.md](README.md)**.

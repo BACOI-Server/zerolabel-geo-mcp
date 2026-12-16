@@ -15,6 +15,8 @@ URL you explicitly ask it to read.
 [![tests](https://github.com/BACOI-Server/zerolabel-geo-mcp/actions/workflows/test.yml/badge.svg)](https://github.com/BACOI-Server/zerolabel-geo-mcp/actions/workflows/test.yml)
 [![Glama quality A](https://glama.ai/mcp/servers/BACOI-Server/zerolabel-geo-mcp/badge)](https://glama.ai/mcp/servers/BACOI-Server/zerolabel-geo-mcp)
 [![M8ven Score](https://m8ven.ai/badge/mcp/bacoi-server-zerolabel-geo-mcp-vtp62s?v=f44970f860cc2c8c35a27031ff4036d6)](https://m8ven.ai/mcp/bacoi-server-zerolabel-geo-mcp-vtp62s?s=readme)
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-bacoi-server-zerolabel-geo-mcp-a486dd0f/badge.svg)](https://www.tensorblock.co/mcp/servers/github-bacoi-server-zerolabel-geo-mcp-a486dd0f)
+
 Python 3.9+ · standard library only · MIT · [PyPI: zerolabel-geo-mcp](https://pypi.org/project/zerolabel-geo-mcp/)
 
 > **한국어 핵심 요약** — Python 3.9+ 표준 라이브러리만으로 돌아가는 무료 MCP 서버(MIT, API 키·계정 불필요).
