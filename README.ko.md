@@ -1,5 +1,7 @@
 # ZeroLabel GEO MCP
 
+[English](README.md) · **한국어**
+
 **클로드 데스크톱·클로드 코드·커서 등 MCP 클라이언트에서, 우리 가게가 AI 답변에 인용될 준비가
 얼마나 됐는지 100점으로 진단하고, AI가 인용하는 구조화 데이터와 llms.txt를 바로 만들고,
 여러 AI의 답변을 작성자를 모른 채 공정하게 비교하는 무료 MCP 서버입니다.**
@@ -13,6 +15,8 @@ API 키도, 계정도, 유료 요금제도 없습니다. 내가 지정한 공개
 [![M8ven Score](https://m8ven.ai/badge/mcp/bacoi-server-zerolabel-geo-mcp-vtp62s?v=f44970f860cc2c8c35a27031ff4036d6)](https://m8ven.ai/mcp/bacoi-server-zerolabel-geo-mcp-vtp62s?s=readme)
 Python 3.9 이상 · 표준 라이브러리만 사용 · MIT · [PyPI: zerolabel-geo-mcp](https://pypi.org/project/zerolabel-geo-mcp/)
 
+> **English summary** — Free, keyless MCP server for AI-search (GEO) audits, written with the Python 3.9+ standard library only (MIT). Install with `pip install zerolabel-geo-mcp` or run `uvx zerolabel-geo-mcp`; three tools: `geo_audit_score`, `generate_geo_files`, `zerolabel_blind_rubric`. Full English guide: **[README.md](README.md)**.
+
 ---
 
 ## 도구 3개
@@ -22,6 +26,14 @@ Python 3.9 이상 · 표준 라이브러리만 사용 · MIT · [PyPI: zerolabel
 | `geo_audit_score` | "챗GPT·퍼플렉시티·제미나이가 왜 우리 가게를 빼먹지? 100점 만점으로 진단해 줘" | 없음 |
 | `generate_geo_files` | "올릴 수 있는 Schema.org JSON-LD와 llms.txt를 만들어 줘" | 없음 |
 | `zerolabel_blind_rubric` | "세 AI가 답했는데, 브랜드 편견 없이 어느 답이 실제로 나은지 채점해 줘" | 없음 |
+
+이 서버를 연결한 클라이언트에서의 전형적인 대화 예시입니다:
+
+> **나:** 우리 가게가 AI 검색에 왜 안 나오는지 100점 만점으로 진단해 줘. 이오대게 하저점, 음식점,
+> 홈페이지는 iodaege.co.kr이야.
+>
+> **클로드** *(calls `geo_audit_score`)*: 61/100 (10개 항목 응답 기준) — Solid.
+> 가장 약한 항목: Schema.org JSON-LD (12점 감점), FAQ 텍스트 (10), 설명 구체성 (6)…
 
 ### `geo_audit_score`
 
@@ -102,7 +114,7 @@ pip install zerolabel-geo-mcp
 zerolabel-geo-mcp --check       # 자체 점검: 도구 3개 + 프로토콜, 네트워크 없음
 ```
 
-PyPI: [zerolabel-geo-mcp 1.0.0](https://pypi.org/project/zerolabel-geo-mcp/) — sdist와 wheel,
+PyPI: [zerolabel-geo-mcp 1.0.1](https://pypi.org/project/zerolabel-geo-mcp/) — sdist와 wheel,
 `requires-python >=3.9`. 시스템 파이썬이 설치를 막으면(PEP 668, "externally managed
 environment") 가상환경이나 사용자 설치, pipx를 쓰세요.
 

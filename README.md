@@ -2,6 +2,8 @@
 
 <!-- mcp-name: io.github.BACOI-Server/zerolabel-geo-mcp -->
 
+**English** · [한국어](README.ko.md)
+
 **A free, keyless MCP server that lets Claude Desktop, Claude Code, Cursor and any other MCP
 client audit a local business's AI-search readiness, generate the markup AI answers quote from,
 and compare several AI answers without knowing who wrote them.**
@@ -14,6 +16,12 @@ URL you explicitly ask it to read.
 [![Glama quality A](https://glama.ai/mcp/servers/BACOI-Server/zerolabel-geo-mcp/badge)](https://glama.ai/mcp/servers/BACOI-Server/zerolabel-geo-mcp)
 [![M8ven Score](https://m8ven.ai/badge/mcp/bacoi-server-zerolabel-geo-mcp-vtp62s?v=f44970f860cc2c8c35a27031ff4036d6)](https://m8ven.ai/mcp/bacoi-server-zerolabel-geo-mcp-vtp62s?s=readme)
 Python 3.9+ · standard library only · MIT · [PyPI: zerolabel-geo-mcp](https://pypi.org/project/zerolabel-geo-mcp/)
+
+> **한국어 핵심 요약** — Python 3.9+ 표준 라이브러리만으로 돌아가는 무료 MCP 서버(MIT, API 키·계정 불필요).
+> `pip install zerolabel-geo-mcp` 또는 `uvx zerolabel-geo-mcp`로 실행하고,
+> `geo_audit_score`(AI 검색 준비도 100점 진단) · `generate_geo_files`(Schema.org JSON-LD·llms.txt 초안) ·
+> `zerolabel_blind_rubric`(브랜드 가린 멀티 AI 비교 루브릭) 세 도구를 씁니다.
+> 전체 한국어 안내는 **[README.ko.md](README.ko.md)**.
 
 ---
 
@@ -32,6 +40,12 @@ A typical exchange, inside a client that has this server connected:
 >
 > **Claude** *(calls `geo_audit_score`)*: 61/100 over the 10 checks answered — Solid.
 > Weakest: Schema.org JSON-LD (12 pts lost), FAQ text (10), description specifics (6)…
+
+The same exchange in English:
+
+> **You:** Score my restaurant's AI-search readiness out of 100. Harbor Crab House, restaurant, site example.com.
+>
+> **Claude** *(calls `geo_audit_score`)*: returns the score, the weakest checks and a fix order.
 
 ### `geo_audit_score`
 
@@ -125,7 +139,7 @@ pip install zerolabel-geo-mcp
 zerolabel-geo-mcp --check       # self-test: three tools + protocol, no network
 ```
 
-PyPI: [zerolabel-geo-mcp 1.0.0](https://pypi.org/project/zerolabel-geo-mcp/) — sdist and wheel,
+PyPI: [zerolabel-geo-mcp 1.0.1](https://pypi.org/project/zerolabel-geo-mcp/) — sdist and wheel,
 `requires-python >=3.9`. If your system Python refuses installs (PEP 668, "externally managed
 environment"), use a virtualenv, a user install, or pipx:
 
