@@ -12,6 +12,7 @@ URL you explicitly ask it to read.
 [![PyPI](https://img.shields.io/pypi/v/zerolabel-geo-mcp.svg)](https://pypi.org/project/zerolabel-geo-mcp/)
 [![tests](https://github.com/BACOI-Server/zerolabel-geo-mcp/actions/workflows/test.yml/badge.svg)](https://github.com/BACOI-Server/zerolabel-geo-mcp/actions/workflows/test.yml)
 [![Glama quality A](https://glama.ai/mcp/servers/BACOI-Server/zerolabel-geo-mcp/badge)](https://glama.ai/mcp/servers/BACOI-Server/zerolabel-geo-mcp)
+[![M8ven Score](https://m8ven.ai/badge/mcp/bacoi-server-zerolabel-geo-mcp-vtp62s?v=f44970f860cc2c8c35a27031ff4036d6)](https://m8ven.ai/mcp/bacoi-server-zerolabel-geo-mcp-vtp62s?s=readme)
 Python 3.9+ · standard library only · MIT · [PyPI: zerolabel-geo-mcp](https://pypi.org/project/zerolabel-geo-mcp/)
 
 ---
